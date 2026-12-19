@@ -1,0 +1,7 @@
+﻿variable,scarcity_level,q4_price_compare,q5_pay_better,frequency_ord,q7_scarcity_recoded,q8_sellout
+scarcity_level,1.0,-0.015,0.044,0.015,0.746,0.512
+q4_price_compare,-0.015,1.0,-0.013,0.023,-0.002,-0.007
+q5_pay_better,0.044,-0.013,1.0,-0.002,0.042,0.02
+frequency_ord,0.015,0.023,-0.002,1.0,0.048,0.084
+q7_scarcity_recoded,0.746,-0.002,0.042,0.048,1.0,0.71
+q8_sellout,0.512,-0.007,0.02,0.084,0.71,1.0

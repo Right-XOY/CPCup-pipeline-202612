@@ -1,5 +1,6 @@
 paths:
   etl_data: data/raw/ETL分析后数据.csv
+  q0_results: outputs/results/q0
   q1_results: outputs/results/q1
   q2_results: outputs/results/q2
   q3_results: outputs/results/q3
@@ -18,6 +19,10 @@ schema:
     "3–5次": 2
     "6–10次": 3
     "11次及以上": 4
+
+q0:
+  comparisons: [[3, 2], [3, 1], [2, 1]]
+  vif_specs: [main, additive, perception]
 
 q1:
   turnbull_max_iter: 5000

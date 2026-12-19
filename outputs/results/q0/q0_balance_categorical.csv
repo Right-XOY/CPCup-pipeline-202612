@@ -1,0 +1,4 @@
+﻿variable,label,n,chi2,dof,p_value,cramers_v,min_expected
+gender,性别,1500,2.73,2,0.2555,0.043,240.7
+age,年龄,1500,7.28,10,0.6988,0.049,16.7
+city,城市,1500,6.57,6,0.3624,0.047,81.7
