@@ -1,0 +1,23 @@
+﻿变量,说明
+version,问卷版本：S1余票多 / S2余票适中 / S3余票紧张
+scarcity_level,余票压力等级：1=多，2=适中，3=紧张（分类，不当作连续变量）
+scarcity_label,余票压力文字标签
+respondent_id,版本+序号组成的全局唯一编号，如 S1-0001
+gender/age/city,Q1-Q3 原始选项
+q4_price_compare,Q4 比价习惯，1-5
+q5_pay_better,Q5 愿为更好座位多付，1-5
+frequency,Q6 过去12个月观演次数，分类
+q7_remaining,Q7 感知C位剩余数量，1=很少，5=很多
+q8_sellout,Q8 感知C位很快售空，1=很不同意，5=很同意
+q7_scarcity_recoded,Q7 的重编码：6-q7_remaining，1=不稀缺，5=很稀缺；原题方向不要反
+initial_choice,Q9 初始选择：选择C位/选择次位/放弃观看
+choice_code,Q9 数值编码：1=C位，2=次位，3=放弃
+q10_740...q13_920,Q9选C位后的涨价阶梯，接受/不接受，未问为空白
+q15_620...q19_380,Q9选次位后的降价阶梯，接受/不接受，未问为空白
+q20_reason,Q9放弃后的原因
+q21_620...q25_380,Q20选“C位溢价太高”后的降价阶梯
+wtp_c_low/wtp_c_high,由阶梯还原的C位可接受价格区间（元）
+censoring,interval=区间删失，right=右删失，left=左删失
+mapr_low_pct/mapr_high_pct,相对C位680元票面的溢价率区间（%）
+q26_text,Q26开放题，原始导出空值用“(空)”
+duration_sec,所用时间（秒）

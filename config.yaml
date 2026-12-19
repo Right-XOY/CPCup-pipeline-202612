@@ -1,0 +1,74 @@
+paths:
+  etl_data: data/raw/ETL分析后数据.csv
+  q1_results: outputs/results/q1
+  q2_results: outputs/results/q2
+  q3_results: outputs/results/q3
+  q4_results: outputs/results/q4
+  figures_cn: outputs/figures/cn
+  figures_en: outputs/figures/en
+
+schema:
+  reference_price: 680.0
+  gender_ref: 男
+  age_ref: 18–24岁
+  city_ref: 三线及以下
+  frequency_map:
+    "0次": 0
+    "1–2次": 1
+    "3–5次": 2
+    "6–10次": 3
+    "11次及以上": 4
+
+q1:
+  turnbull_max_iter: 5000
+  turnbull_tol: 1.0e-10
+  quantiles: [0.25, 0.5, 0.75]
+
+q2:
+  primary_dist: lognormal
+  distributions: [lognormal, weibull]
+  alpha: 0.05
+  quantiles: [0.25, 0.5, 0.75]
+  price_sens_levels: [1, 2, 3, 4, 5]
+  c_pref_levels: [1, 2, 3, 4, 5]
+  freq_levels: [0, 1, 2, 3, 4]
+  duration_min: 60
+  n_draws: 3000
+  seed: 42
+
+q3:
+  quantiles: [0.25, 0.5, 0.75]
+  price_sens_levels: [1, 2, 3, 4, 5]
+  price_sens_quantiles: [0.25, 0.5, 0.75]
+  right_censor_wtp: 920.0
+  alpha: 0.05
+  n_draws: 5000
+  seed: 2026
+
+q4:
+  alpha: 0.05
+  price_sens_quantiles: [0.25, 0.5, 0.75]
+  price_start: 680
+  price_stop: 1200
+  price_step: 1
+  observed_max_price: 920.0
+  demand_supply_levels: [1.0, 1.5, 2.0, 3.0, 4.0]
+  n_draws: 3000
+  seed: 2027
+
+visualize:
+  skill_scripts: C:/Users/lenovo/Desktop/skills/scipilot-figure-skill/scripts
+  lang: zh
+  dpi: 300
+  formats: [pdf, png]
+  palette:
+    - "#104E8B"
+    - "#376B9E"
+    - "#5F89B1"
+    - "#AFC3D8"
+    - "#C5E9E3"
+    - "#D7E1EB"
+    - "#F2DADA"
+    - "#E5B5B5"
+    - "#D89090"
+    - "#B22222"

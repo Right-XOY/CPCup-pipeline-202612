@@ -1,0 +1,50 @@
+{
+  "primary_dist": "lognormal",
+  "terms": [
+    "const",
+    "s2",
+    "s3",
+    "price_sens",
+    "c_pref",
+    "freq",
+    "q7_scarcity",
+    "q8_sellout",
+    "female",
+    "age_under18",
+    "age_25_34",
+    "age_35_44",
+    "age_45_54",
+    "age_55plus",
+    "city_tier2",
+    "city_new_tier1",
+    "city_tier1",
+    "s2_x_price",
+    "s3_x_price",
+    "s2_x_cpref",
+    "s3_x_cpref",
+    "s2_x_freq",
+    "s3_x_freq"
+  ],
+  "center": {
+    "q4_price_compare": 3.016,
+    "q5_pay_better": 2.957333333333333,
+    "frequency_ord": 1.3633333333333333,
+    "q7_scarcity_recoded": 3.0526666666666666,
+    "q8_sellout": 3.5893333333333333
+  },
+  "baseline": {
+    "scarcity_level": 1,
+    "q4_price_compare": 3.016,
+    "q5_pay_better": 2.957333333333333,
+    "frequency_ord": 1.3633333333333333,
+    "q7_scarcity_recoded": 3.0526666666666666,
+    "q8_sellout": 3.5893333333333333,
+    "gender": "男",
+    "age": "18–24岁",
+    "city": "三线及以下"
+  },
+  "reference_price": 680.0,
+  "alpha": 0.05,
+  "n_draws": 3000,
+  "seed": 42
+}

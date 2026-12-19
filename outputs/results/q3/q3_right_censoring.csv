@@ -1,0 +1,4 @@
+﻿scarcity_level,scarcity_label,n,n_right,observed_right_censor_rate,model_avg_right_censor_prob
+1,余票多,500,50.0,0.1,0.1258
+2,余票适中,500,87.0,0.174,0.1947
+3,余票紧张,500,130.0,0.26,0.2826

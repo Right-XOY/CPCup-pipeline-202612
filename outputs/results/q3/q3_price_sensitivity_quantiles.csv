@@ -1,0 +1,4 @@
+﻿quantile,prob,price_sens
+P25,0.25,2
+P50,0.5,3
+P75,0.75,4
