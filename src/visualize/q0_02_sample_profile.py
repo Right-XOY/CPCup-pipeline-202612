@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from viz_common import PALETTE, add_panel_labels, finalize_figure, load_result, save, setup
+from viz_common import BG_COLOR, PALETTE, add_panel_labels, finalize_figure, load_result, save, setup
 
 setup()
 
@@ -12,7 +12,7 @@ def donut(ax, var, title, colors):
     s = d[d["variable"] == var].sort_values("order")
     pax = ax.inset_axes([0, 0, 1, 1])
     wedges, _ = pax.pie(s["pct"], colors=colors, startangle=90, counterclock=False,
-                        wedgeprops=dict(width=0.36, edgecolor="white", linewidth=1.2))
+                        wedgeprops=dict(width=0.36, edgecolor=BG_COLOR, linewidth=1.2))
     for w, cat, pct in zip(wedges, s["category"], s["pct"]):
         ang = np.deg2rad((w.theta1 + w.theta2) / 2)
         x, y = 1.2 * np.cos(ang), 1.2 * np.sin(ang)

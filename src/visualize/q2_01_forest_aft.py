@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from viz_common import CFG, PALETTE, load_result, save, setup
+from viz_common import BG_COLOR, CFG, PALETTE, load_result, save, setup
 
 setup()
 d = load_result("outputs/results/q2/q2_coefficients.csv")
@@ -24,7 +24,7 @@ for yi, (_, row) in zip(y, d.iterrows()):
     lo, hi = np.exp(row["ci_low"]), np.exp(row["ci_high"])
     ax.plot([lo, hi], [yi, yi], color=PALETTE[0], linewidth=1.2)
     ax.plot(row["time_ratio"], yi, "o", color=PALETTE[0], markersize=5,
-            markeredgecolor="white", markeredgewidth=0.4)
+            markeredgecolor=BG_COLOR, markeredgewidth=0.4)
     p = row["p_value"]
     stars = "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else ""
     ax.text(1.30, yi, stars, ha="center", va="center", fontsize=8.5, color="#333333")

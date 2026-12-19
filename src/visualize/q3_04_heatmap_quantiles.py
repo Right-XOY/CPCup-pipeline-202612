@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 
-from viz_common import add_panel_labels, finalize_figure, load_result, save, setup
+from viz_common import BG_COLOR, add_panel_labels, finalize_figure, load_result, save, setup
 
 setup()
 d = load_result("outputs/results/q3/q3_threshold_grid.csv")
@@ -20,7 +20,7 @@ fig, axes = plt.subplots(1, 3, figsize=(7.2, 4.0))
 for ax, q, mat in zip(axes, quantiles, panels):
     vals = mat.to_numpy(float)
     sns.heatmap(vals, ax=ax, cmap="RdBu_r", vmin=-vmax, vmax=vmax, center=0,
-                annot=False, cbar=False, square=True, linewidths=0.6, linecolor="white",
+                annot=False, cbar=False, square=True, linewidths=0.6, linecolor=BG_COLOR,
                 xticklabels=["余票多", "余票适中", "余票紧张"],
                 yticklabels=["1", "2", "3", "4", "5"])
     for i, j in (np.unravel_index(np.argmax(vals), vals.shape),

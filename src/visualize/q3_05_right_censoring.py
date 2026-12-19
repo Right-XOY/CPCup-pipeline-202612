@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from viz_common import PALETTE, load_result, save, setup
+from viz_common import BG_COLOR, PALETTE, load_result, save, setup
 
 setup()
 d = load_result("outputs/results/q3/q3_right_censoring.csv")
@@ -11,8 +11,8 @@ mod = d["model_avg_right_censor_prob"].to_numpy() * 100
 width = 0.34
 
 fig, ax = plt.subplots(figsize=(5.0, 3.2))
-b1 = ax.bar(x - width / 2, obs, width, color=PALETTE[0], edgecolor="white", label="观测右删失率")
-b2 = ax.bar(x + width / 2, mod, width, color=PALETTE[3], edgecolor="white", label="模型预测右删失率")
+b1 = ax.bar(x - width / 2, obs, width, color=PALETTE[0], edgecolor=BG_COLOR, label="观测右删失率")
+b2 = ax.bar(x + width / 2, mod, width, color=PALETTE[3], edgecolor=BG_COLOR, label="模型预测右删失率")
 for bars in (b1, b2):
     for b in bars:
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.6, f"{b.get_height():.1f}%",

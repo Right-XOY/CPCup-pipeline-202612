@@ -2,7 +2,7 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from viz_common import load_result, save, setup
+from viz_common import BG_COLOR, load_result, save, setup
 
 setup()
 
@@ -24,7 +24,7 @@ mask = np.triu(np.ones_like(corr, dtype=bool), k=1)
 sns.heatmap(corr, mask=mask, cmap="RdBu_r", vmin=-1, vmax=1, center=0,
             annot=annot, fmt="", annot_kws={"fontsize": 8},
             cbar_kws={"label": "Spearman ρ", "shrink": 0.72},
-            linewidths=0.6, linecolor="white", square=True,
+            linewidths=0.6, linecolor=BG_COLOR, square=True,
             xticklabels=ticks, yticklabels=ticks, ax=ax)
 ax.tick_params(labelsize=8.5, length=0)
 ax.set_xticklabels(ax.get_xticklabels(), rotation=35, ha="right")

@@ -1,0 +1,164 @@
+% =====================================================================
+% 核心结论：问卷以 C 位 680 元为基准、按 60 元步长向两侧设价格阶梯，
+%   将每名受访者的“接受/不接受”回答还原为 WTP 区间，并区分区间、右、左三类删失。
+% 图原型：纯几何·对比（极简档 / Mode C 原创，无匹配 skeleton）
+% 证据层级：hero = 三条作答路径的“价格阶梯 → 停止点 → WTP 区间”；支撑 = Q20 分支与底部 MAPR 换算。
+% 能不能更少？：右列删失说明删去会丢失边界情形，保留为每行一行灰字；不加总标题与色块分区。
+%
+% Step ① 设计文档（form A ASCII 草图）
+% 领域：消费者行为 / 票务定价问卷设计 | 格式：TikZ | 档位：极简 | 整图约 18×9.6 cm | 流向：左→右
+% 布局：3 条路径行（左 Q9 选择 / 中价格阶梯 / 右区间结果）+ 底部图例与公式条
+%
+%  [Q9 选择 C 位] → 680 ▣ 740✓ 800✗ 860  920     ┃ 例 WTP∈[740,800) 元；MAPR∈[8.8%,17.6%)；全接受⇒右删失
+%  [Q9 选择次位]  → 680 ▣ 620✗ 560✓ 500 440 380  ┃ 例 WTP∈[560,620) 元；MAPR∈[-17.6%,-8.8%)；全不接受⇒左删失
+%  [Q9 放弃观看]  → Q20 ─┬ C位溢价太高 → 降价阶梯 Q21–Q25 ┃ 区间删失 / 左删失
+%                          └ 整体太贵 → 不进入阶梯          ┃ 左删失
+%  ─────────────────────────────────────────────────────────────
+%  图例：✓接受  ✗不接受  □未询问  ▣基准价 680                MAPR=(WTP_C/680−1)×100%
+%
+% 预防 issues：① ✓/✗ 用 amssymb 数学符号防缺字；② 中文全部水平；
+%   ③ 所有 <1.5cm 短箭头用 arrow short；④ 右列与行中心对齐，三行间距 ≥0.52cm 防重叠。
+% =====================================================================
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{xcolor,tikz,amsmath,amssymb}
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont[AutoFakeBold=2]{Microsoft YaHei}
+\setCJKsansfont[AutoFakeBold=2]{Microsoft YaHei}
+\usetikzlibrary{positioning,calc,arrows.meta,bending}
+
+% 与项目其他图一致的蓝系主色 + 语义色（绿=接受、红=不接受、灰=未询问）
+\definecolor{bgColor}{HTML}{FFFDFC}
+\pagecolor{bgColor}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{mut}{HTML}{6B7280}
+\definecolor{rule}{HTML}{D8DEE6}
+\definecolor{blueMain}{HTML}{104E8B}
+\definecolor{blueMid}{HTML}{376B9E}
+\definecolor{bluePale}{HTML}{E8EEF5}
+\definecolor{greenLine}{HTML}{2E7D4F}
+\definecolor{greenFill}{HTML}{E2F2E8}
+\definecolor{greenDark}{HTML}{1F5C38}
+\definecolor{redLine}{HTML}{B05050}
+\definecolor{redFill}{HTML}{FAE5E5}
+\definecolor{redDark}{HTML}{7A2E2E}
+\definecolor{greyChipLine}{HTML}{C9D2DC}
+\definecolor{greyChipFill}{HTML}{F6F8FA}
+\definecolor{baseFill}{HTML}{EEF2F6}
+\definecolor{baseLine}{HTML}{64748B}
+
+\tikzset{
+  q9/.style={rounded corners=4pt, fill=blueMain, text=white,
+             font=\footnotesize\bfseries, align=center,
+             minimum width=2.6cm, minimum height=0.64cm, inner sep=3pt},
+  chip/.style={rounded corners=3pt, minimum width=1.02cm, minimum height=0.62cm,
+               inner sep=1pt, font=\footnotesize, align=center, line width=0.7pt},
+  base_chip/.style={chip, fill=baseFill, draw=baseLine, text=ink},
+  yes_chip/.style={chip, fill=greenFill, draw=greenLine, text=greenDark},
+  no_chip/.style={chip, fill=redFill, draw=redLine, text=redDark},
+  na_chip/.style={chip, fill=greyChipFill, draw=greyChipLine, text=mut},
+  reason/.style={rounded corners=4pt, draw=blueMid!55, fill=bluePale!65, text=ink,
+                 font=\footnotesize, minimum width=4.3cm, minimum height=0.62cm,
+                 inner sep=3pt, align=center},
+  proc/.style={rounded corners=4pt, draw=blueMid!65, fill=bgColor, text=ink,
+               font=\footnotesize, minimum width=3.15cm, minimum height=0.62cm,
+               inner sep=3pt, align=center},
+  desc/.style={font=\footnotesize, text=mut, anchor=west},
+  res/.style={font=\footnotesize, text=ink, anchor=west},
+  bracket/.style={draw=blueMain, line width=1.1pt},
+  rule/.style={draw=rule, line width=0.5pt},
+  legend_chip/.style={rounded corners=2pt, minimum width=0.62cm, minimum height=0.32cm,
+                      inner sep=0pt, font=\footnotesize, line width=0.6pt},
+  formula_box/.style={rounded corners=3pt, fill=bluePale!55, draw=blueMid!45,
+                      line width=0.5pt, inner sep=4pt, font=\small, text=ink},
+  arrow/.style={-{Stealth[length=5pt 1.5, width'=0pt 0.6, sep=0pt 0.5]},
+                line width=1.0pt, shorten >=2pt, shorten <=1pt, color=black!70},
+  arrow short/.style={-{Stealth[length=3pt 1.0, width'=0pt 0.5, sep=0pt 0.3]},
+                      line width=0.8pt, shorten >=1pt, shorten <=0pt, color=black!70},
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ---------- 底部分隔线 ----------
+\draw[rule] (0.15, 6.97) -- (17.85, 6.97);
+\draw[rule] (0.15, 4.21) -- (17.85, 4.21);
+\draw[rule] (0.15, 1.05) -- (17.85, 1.05);
+
+% ============ 路径 1：选择 C 位 → 涨价阶梯 ============
+\node[q9] (q1) at (1.45, 8.55) {Q9 选择 C 位};
+\node[base_chip] (r1a) at (3.95, 8.55) {680};
+\node[yes_chip]  (r1b) at (5.43, 8.55) {$\checkmark\,740$};
+\node[no_chip]   (r1c) at (6.91, 8.55) {$\times\,800$};
+\node[na_chip]   (r1d) at (8.39, 8.55) {860};
+\node[na_chip]   (r1e) at (9.87, 8.55) {920};
+\draw[arrow short] (q1.east) -- (r1a.west);
+
+\node[desc] at (3.44, 9.19) {涨价阶梯 Q10--Q13 ｜ 逐级涨价直至首次不接受};
+\node[anchor=north, font=\footnotesize, text=mut] at (3.95, 8.15) {基准价};
+\draw[bracket] (5.43, 8.14) -- (5.43, 8.02) -- (6.91, 8.02) -- (6.91, 8.14);
+
+\node[anchor=west, font=\small, text=ink] at (12.35, 8.84)
+    {例：$\mathrm{WTP}_C\in[740,\,800)$ 元};
+\node[anchor=west, font=\footnotesize, text=blueMain] at (12.35, 8.32)
+    {$\mathrm{MAPR}\in[8.8\%,\,17.6\%)$};
+\node[anchor=west, font=\footnotesize, text=mut] at (12.35, 7.76)
+    {全接受 $\Rightarrow$ 右删失 $\mathrm{WTP}_C\geq 920$ 元};
+
+% ============ 路径 2：选择次位 → 降价阶梯 ============
+\node[q9] (q2) at (1.45, 5.55) {Q9 选择次位};
+\node[base_chip] (r2a) at (3.95, 5.55) {680};
+\node[no_chip]   (r2b) at (5.43, 5.55) {$\times\,620$};
+\node[yes_chip]  (r2c) at (6.91, 5.55) {$\checkmark\,560$};
+\node[na_chip]   (r2d) at (8.39, 5.55) {500};
+\node[na_chip]   (r2e) at (9.87, 5.55) {440};
+\node[na_chip]   (r2f) at (11.35, 5.55) {380};
+\draw[arrow short] (q2.east) -- (r2a.west);
+
+\node[desc] at (3.44, 6.19) {降价阶梯 Q15--Q19 ｜ 逐级降价直至首次接受};
+\node[anchor=north, font=\footnotesize, text=mut] at (3.95, 5.15) {基准价};
+\draw[bracket] (5.43, 5.14) -- (5.43, 5.02) -- (6.91, 5.02) -- (6.91, 5.14);
+
+\node[anchor=west, font=\small, text=ink] at (12.35, 5.84)
+    {例：$\mathrm{WTP}_C\in[560,\,620)$ 元};
+\node[anchor=west, font=\footnotesize, text=blueMain] at (12.35, 5.32)
+    {$\mathrm{MAPR}\in[-17.6\%,\,-8.8\%)$};
+\node[anchor=west, font=\footnotesize, text=mut] at (12.35, 4.76)
+    {全不接受 $\Rightarrow$ 左删失 $\mathrm{WTP}_C<380$ 元};
+
+% ============ 路径 3：放弃观看 → Q20 分支 ============
+\node[q9] (q3) at (1.45, 2.365) {Q9 放弃观看};
+\node[desc] at (3.44, 3.66) {Q20 放弃原因 ｜ 决定是否进入降价阶梯};
+
+\node[reason] (ra) at (6.10, 2.98) {C位溢价太高，次位不想坐};
+\node[reason] (rb) at (6.10, 1.75) {我认为票价整体太贵};
+\node[proc] (pa) at (10.375, 2.98) {降价阶梯 Q21--Q25};
+\node[proc] (pb) at (10.375, 1.75) {不进入阶梯};
+
+\draw[line width=0.8pt, color=black!70] (q3.east) -- (3.32, 2.365);
+\draw[line width=0.8pt, color=black!70] (3.32, 2.98) -- (3.32, 1.75);
+\draw[arrow short] (3.32, 2.98) -- (ra.west);
+\draw[arrow short] (3.32, 1.75) -- (rb.west);
+\draw[arrow short] (ra.east) -- (pa.west);
+\draw[arrow short] (rb.east) -- (pb.west);
+
+\node[res] at (12.35, 2.98) {区间删失 / 左删失};
+\node[res] at (12.35, 1.75) {左删失（$\mathrm{WTP}_C<380$ 元）};
+
+% ---------- 底部图例与 MAPR 换算 ----------
+\node[anchor=west, font=\footnotesize, text=mut] at (0.15, 0.52) {图例};
+\node[legend_chip, fill=greenFill, draw=greenLine, text=greenLine] at (1.33, 0.52) {$\checkmark$};
+\node[anchor=west, font=\footnotesize, text=ink] at (1.82, 0.52) {接受};
+\node[legend_chip, fill=redFill, draw=redLine, text=redLine] at (3.06, 0.52) {$\times$};
+\node[anchor=west, font=\footnotesize, text=ink] at (3.55, 0.52) {不接受};
+\node[legend_chip, fill=greyChipFill, draw=greyChipLine, text=mut] at (5.05, 0.52) {};
+\node[anchor=west, font=\footnotesize, text=ink] at (5.54, 0.52) {未询问};
+\node[legend_chip, fill=baseFill, draw=baseLine, text=ink, minimum width=0.78cm] at (7.04, 0.52) {680};
+\node[anchor=west, font=\footnotesize, text=ink] at (7.62, 0.52) {基准价};
+
+\node[formula_box, anchor=east] (fm) at (17.85, 0.52)
+    {$\mathrm{MAPR}=\left(\mathrm{WTP}_C\,/\,680-1\right)\times 100\%$};
+\node[anchor=east, font=\footnotesize, text=mut] at ([xshift=-0.3cm]fm.west)
+    {680 元为 C 位基准票价};
+
+\end{tikzpicture}
+\end{document}

@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from viz_common import PALETTE, load_result, save, setup
+from viz_common import BG_COLOR, PALETTE, load_result, save, setup
 
 setup()
 d = load_result("outputs/results/q1/q1_censoring_summary.csv").set_index("scarcity_level")
@@ -19,7 +19,7 @@ left = np.zeros(len(order))
 for name, col, color in segments:
     vals = d.loc[order, col].to_numpy(float)
     bars = ax.barh(range(len(order)), vals, left=left, height=0.58,
-                   color=color, edgecolor="white", linewidth=0.6, label=name)
+                   color=color, edgecolor=BG_COLOR, linewidth=0.6, label=name)
     for i, (b, v) in enumerate(zip(bars, vals)):
         if v >= 7:
             ax.text(left[i] + v / 2, i, f"{v:.1f}%", ha="center", va="center",

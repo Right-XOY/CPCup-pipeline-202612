@@ -16,6 +16,7 @@ from figure_skill.export_figure import export_figure
 from figure_skill.layout_tools import add_panel_labels, finalize_figure
 
 PALETTE = CFG["visualize"]["palette"]
+BG_COLOR = "#FFFDFC"
 SCARCITY_COLORS = {1: PALETTE[0], 2: PALETTE[2], 3: PALETTE[9]}
 SCARCITY_MARKERS = {1: "o", 2: "s", 3: "^"}
 SCARCITY_LINESTYLES = {1: "-", 2: "--", 3: "-."}
@@ -30,6 +31,9 @@ def setup():
         "axes.spines.top": False,
         "axes.spines.right": False,
         "legend.frameon": False,
+        "figure.facecolor": BG_COLOR,
+        "axes.facecolor": BG_COLOR,
+        "savefig.facecolor": BG_COLOR,
     })
 
 
