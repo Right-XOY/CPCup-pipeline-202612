@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from config import CFG, rpath
-from data import (SCARCITY_LABELS, QUANTILE_LABELS, load_data, build_intervals,
+from data import (SCARCITY_LABELS, quantile_label, load_data, build_intervals,
                   get_center, build_design, profile_frame)
 from aft import (fit_aft, quantile_wtp, quantile_wtp_draws, survival_wtp,
                  survival_wtp_draws, sample_params)
@@ -41,7 +41,7 @@ def main():
 
     grid_rows = []
     for q in cfg["quantiles"]:
-        lab = QUANTILE_LABELS[q]
+        lab = quantile_label(q)
         est = quantile_wtp(fit, Xp, q)
         dr = quantile_wtp_draws(draws, Xp, q, fit.kind)
         lo = np.quantile(dr, a2, axis=1)
@@ -74,14 +74,16 @@ def main():
 
     qvals = {q: int(round(float(np.quantile(df["q4_price_compare"], q))))
              for q in cfg["price_sens_quantiles"]}
-    pd.DataFrame([{"quantile": QUANTILE_LABELS[q], "prob": q, "price_sens": v}
+    if len(set(qvals.values())) < len(qvals):
+        raise ValueError(f"price_sens_quantiles 取整后出现重复档位: {qvals}")
+    pd.DataFrame([{"quantile": quantile_label(q), "prob": q, "price_sens": v}
                   for q, v in qvals.items()]).to_csv(
         out / "q3_price_sensitivity_quantiles.csv", index=False, encoding="utf-8-sig")
 
     table = []
     for q, val in qvals.items():
         sub = grid[grid["price_sens"] == val].copy()
-        sub.insert(3, "price_sens_quantile", QUANTILE_LABELS[q])
+        sub.insert(3, "price_sens_quantile", quantile_label(q))
         table.append(sub)
     table = pd.concat(table, ignore_index=True)
     cols = ["scarcity_level", "scarcity_label", "price_sens", "price_sens_quantile",
@@ -93,7 +95,7 @@ def main():
     table[cols].to_csv(out / "q3_threshold_table.csv", index=False, encoding="utf-8-sig")
 
     for q in cfg["quantiles"]:
-        lab = QUANTILE_LABELS[q]
+        lab = quantile_label(q)
         sub = grid[grid["quantile"] == lab]
         wide = sub.pivot(index=["scarcity_level", "scarcity_label"],
                          columns="price_sens", values="mapr_est").reset_index()

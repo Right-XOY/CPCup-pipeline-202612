@@ -4,7 +4,7 @@ import pandas as pd
 from scipy.stats import norm
 
 from config import CFG, rpath
-from data import (SCARCITY_LABELS, QUANTILE_LABELS, load_data, build_intervals,
+from data import (SCARCITY_LABELS, quantile_label, load_data, build_intervals,
                   get_center, build_design, profile_frame, base_profile)
 from aft import fit_aft, quantile_wtp, quantile_wtp_draws, sample_params
 
@@ -78,7 +78,7 @@ def main():
     Xp = build_design(prof, center, "main")
     pred_rows = []
     for q in cfg["quantiles"]:
-        lab = QUANTILE_LABELS[q]
+        lab = quantile_label(q)
         est = quantile_wtp(primary, Xp, q)
         dr = quantile_wtp_draws(draws, Xp, q, primary.kind)
         lo = np.quantile(dr, a2, axis=1)
@@ -117,15 +117,15 @@ def main():
     Xhet = build_design(prof_het, center, "main")
     het_q = {q: quantile_wtp(primary, Xhet, q) for q in cfg["quantiles"]}
     for i, h in enumerate(het_profiles):
-        het_rows.append({
+        rec = {
             "trait": h["trait"],
             "trait_value": h["trait_value"],
             "scarcity_level": h["scarcity_level"],
             "scarcity_label": SCARCITY_LABELS[h["scarcity_level"]],
-            "mapr_p25": round((het_q[0.25][i] / ref - 1) * 100, 3),
-            "mapr_p50": round((het_q[0.5][i] / ref - 1) * 100, 3),
-            "mapr_p75": round((het_q[0.75][i] / ref - 1) * 100, 3),
-        })
+        }
+        for q in cfg["quantiles"]:
+            rec[f"mapr_{quantile_label(q).lower()}"] = round((het_q[q][i] / ref - 1) * 100, 3)
+        het_rows.append(rec)
     pd.DataFrame(het_rows).to_csv(
         out / "q2_heterogeneity_quantiles.csv", index=False, encoding="utf-8-sig")
 
@@ -170,13 +170,13 @@ def main():
     add_me("ame", "female_vs_male", "overall", np.nan,
            *sample_ame(build_design(d_m, center, "main"), build_design(d_f, center, "main")))
 
-    n_sc = len(SCARCITY_LABELS)
-    for ti, (trait, col, levels) in enumerate(trait_defs):
-        for li, lv in enumerate(levels):
-            idx = {s: (ti * len(levels) + li) * n_sc + (s - 1) for s in SCARCITY_LABELS}
+    index_map = {(h["trait"], h["trait_value"], h["scarcity_level"]): i
+                 for i, h in enumerate(het_profiles)}
+    for trait, col, levels in trait_defs:
+        for lv in levels:
             for s, term in [(2, "scarcity_s2_vs_s1"), (3, "scarcity_s3_vs_s1")]:
-                x1 = Xhet.iloc[[idx[1]]]
-                xs = Xhet.iloc[[idx[s]]]
+                x1 = Xhet.iloc[[index_map[(trait, lv, 1)]]]
+                xs = Xhet.iloc[[index_map[(trait, lv, s)]]]
                 est = (quantile_wtp(primary, xs, 0.5)[0] - quantile_wtp(primary, x1, 0.5)[0]) / ref * 100
                 w1 = quantile_wtp_draws(draws, x1, 0.5, primary.kind)[0]
                 ws = quantile_wtp_draws(draws, xs, 0.5, primary.kind)[0]
@@ -187,20 +187,20 @@ def main():
     pd.DataFrame(me_rows).to_csv(
         out / "q2_marginal_effects.csv", index=False, encoding="utf-8-sig")
 
-    robust_fits = {"main_lognormal": (primary, "main", len(df))}
-    robust_fits["main_weibull"] = (fits["weibull"], "main", len(df))
+    primary_dist = cfg["primary_dist"]
+    robust_fits = {f"main_{dist}": (fit, "main", len(df)) for dist, fit in fits.items()}
 
     mask = (df["duration_sec"] >= cfg["duration_min"]).to_numpy()
-    fit_drop = fit_aft(build_design(df[mask], center, "main"), low[mask], high[mask], "lognormal")
+    fit_drop = fit_aft(build_design(df[mask], center, "main"), low[mask], high[mask], primary_dist)
     robust_fits["drop_speeders"] = (fit_drop, "main", int(mask.sum()))
 
-    fit_nd = fit_aft(build_design(df, center, "no_demographics"), low, high, "lognormal")
+    fit_nd = fit_aft(build_design(df, center, "no_demographics"), low, high, primary_dist)
     robust_fits["no_demographics"] = (fit_nd, "no_demographics", len(df))
 
-    fit_add = fit_aft(build_design(df, center, "additive"), low, high, "lognormal")
+    fit_add = fit_aft(build_design(df, center, "additive"), low, high, primary_dist)
     robust_fits["additive"] = (fit_add, "additive", len(df))
 
-    fit_per = fit_aft(build_design(df, center, "perception"), low, high, "lognormal")
+    fit_per = fit_aft(build_design(df, center, "perception"), low, high, primary_dist)
     robust_fits["perception_only"] = (fit_per, "perception", len(df))
 
     pd.DataFrame([fit_metrics(name, f, sp, n) for name, (f, sp, n) in robust_fits.items()]).to_csv(

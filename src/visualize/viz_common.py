@@ -1,4 +1,3 @@
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -11,11 +10,10 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
 CFG = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
-sys.path.insert(0, CFG["visualize"]["skill_scripts"])
 
-from setup_style import setup_style
-from export_figure import export_figure
-from layout_tools import add_panel_labels, finalize_figure
+from figure_skill.setup_style import setup_style
+from figure_skill.export_figure import export_figure
+from figure_skill.layout_tools import add_panel_labels, finalize_figure
 
 PALETTE = CFG["visualize"]["palette"]
 SCARCITY_COLORS = {1: PALETTE[0], 2: PALETTE[2], 3: PALETTE[9]}

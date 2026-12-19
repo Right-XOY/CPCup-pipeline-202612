@@ -1,11 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from viz_common import PALETTE, load_result, save, setup
+from viz_common import CFG, PALETTE, load_result, save, setup
 
 setup()
 d = load_result("outputs/results/q2/q2_coefficients.csv")
-d = d[d["distribution"] == "lognormal"].set_index("term")
+d = d[d["distribution"] == CFG["q2"]["primary_dist"]].set_index("term")
 terms = ["s2", "s3", "price_sens", "c_pref", "freq", "q7_scarcity", "q8_sellout",
          "s2_x_price", "s3_x_price", "s2_x_cpref", "s3_x_cpref", "s2_x_freq", "s3_x_freq"]
 labels = {

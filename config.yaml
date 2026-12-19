@@ -57,7 +57,6 @@ q4:
   seed: 2027
 
 visualize:
-  skill_scripts: C:/Users/lenovo/Desktop/skills/scipilot-figure-skill/scripts
   lang: zh
   dpi: 300
   formats: [pdf, png]

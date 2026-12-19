@@ -4,7 +4,10 @@ import pandas as pd
 from config import CFG, rpath
 
 SCARCITY_LABELS = {1: "余票多", 2: "余票适中", 3: "余票紧张"}
-QUANTILE_LABELS = {0.25: "P25", 0.5: "P50", 0.75: "P75"}
+
+
+def quantile_label(q):
+    return f"P{int(round(q * 100))}"
 AGE_CODE = {
     "18岁以下": "age_under18",
     "25–34岁": "age_25_34",

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from config import CFG, rpath
-from data import (SCARCITY_LABELS, QUANTILE_LABELS, load_data, build_intervals,
+from data import (SCARCITY_LABELS, quantile_label, load_data, build_intervals,
                   get_center, build_design, profile_frame)
 from aft import fit_aft, survival_wtp, survival_wtp_draws, sample_params
 
@@ -24,7 +24,9 @@ def main():
 
     qvals = {q: int(round(float(np.quantile(df["q4_price_compare"], q))))
              for q in cfg["price_sens_quantiles"]}
-    rows = [{"scarcity_level": s, "q4_price_compare": v, "price_sens_quantile": QUANTILE_LABELS[q]}
+    if len(set(qvals.values())) < len(qvals):
+        raise ValueError(f"price_sens_quantiles 取整后出现重复档位: {qvals}")
+    rows = [{"scarcity_level": s, "q4_price_compare": v, "price_sens_quantile": quantile_label(q)}
             for q, v in qvals.items() for s in SCARCITY_LABELS]
     prof = profile_frame(center, rows)
     prof["scarcity_label"] = prof["scarcity_level"].map(SCARCITY_LABELS)

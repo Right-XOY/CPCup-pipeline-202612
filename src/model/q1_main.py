@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from config import CFG, rpath
-from data import SCARCITY_LABELS, QUANTILE_LABELS, load_data, build_intervals
+from data import SCARCITY_LABELS, quantile_label, load_data, build_intervals
 from turnbull import turnbull, turnbull_survival, turnbull_quantile
 
 
@@ -57,10 +57,15 @@ def main():
             })
         rec = {"scarcity_level": lvl, "scarcity_label": name, "n": int(mask.sum())}
         for q in cfg["quantiles"]:
-            lab = QUANTILE_LABELS[q].lower()
+            lab = quantile_label(q).lower()
             val = turnbull_quantile(s, p, q)
-            rec[f"wtp_{lab}"] = float(val) if np.isfinite(val) else np.nan
-            rec[f"mapr_{lab}"] = round((val / ref - 1) * 100, 2) if np.isfinite(val) else np.nan
+            right_censored = not np.isfinite(val)
+            # 分位落入右删失尾部时以最高观测价作为下界，并单独标记
+            if right_censored:
+                val = float(s[-1])
+            rec[f"wtp_{lab}"] = float(val)
+            rec[f"mapr_{lab}"] = round((val / ref - 1) * 100, 2)
+            rec[f"{lab}_right_censored"] = bool(right_censored)
         quant_rows.append(rec)
 
     pd.DataFrame(curve_rows).to_csv(out / "q1_turnbull_curves.csv", index=False, encoding="utf-8-sig")

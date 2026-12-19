@@ -1,13 +1,17 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from viz_common import PALETTE, load_result, save, setup
+from viz_common import CFG, PALETTE, load_result, save, setup
 
 setup()
 r = load_result("outputs/results/q2/q2_robustness_coefs.csv")
-models = [
-    ("main_lognormal", "主模型（对数正态）"),
-    ("main_weibull", "Weibull AFT"),
+dist_labels = {"lognormal": "对数正态", "weibull": "Weibull"}
+primary = CFG["q2"]["primary_dist"]
+models = []
+for d in CFG["q2"]["distributions"]:
+    name = dist_labels.get(d, d)
+    models.append((f"main_{d}", f"主模型（{name}）" if d == primary else f"{name} AFT"))
+models += [
     ("drop_speeders", "剔除快答样本"),
     ("no_demographics", "不含人口学控制"),
     ("additive", "无交互项"),
