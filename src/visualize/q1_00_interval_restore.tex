@@ -19,16 +19,17 @@
 % 预防 issues：① ✓/✗ 用 amssymb 数学符号防缺字；② 中文全部水平；
 %   ③ 所有 <1.5cm 短箭头用 arrow short；④ 右列与行中心对齐，三行间距 ≥0.52cm 防重叠。
 % =====================================================================
-\documentclass[tikz,border=10pt]{standalone}
+\documentclass[tikz,border=0pt]{standalone}
 \usepackage{xcolor,tikz,amsmath,amssymb}
 \usepackage[fontset=none]{ctex}
 \setCJKmainfont[AutoFakeBold=2]{Microsoft YaHei}
 \setCJKsansfont[AutoFakeBold=2]{Microsoft YaHei}
 \usetikzlibrary{positioning,calc,arrows.meta,bending}
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
 
 % 与项目其他图一致的蓝系主色 + 语义色（绿=接受、红=不接受、灰=未询问）
 \definecolor{bgColor}{HTML}{FFFDFC}
-\pagecolor{bgColor}
 \definecolor{ink}{HTML}{1F2937}
 \definecolor{mut}{HTML}{6B7280}
 \definecolor{rule}{HTML}{D8DEE6}
@@ -159,6 +160,12 @@
     {$\mathrm{MAPR}=\left(\mathrm{WTP}_C\,/\,680-1\right)\times 100\%$};
 \node[anchor=east, font=\footnotesize, text=mut] at ([xshift=-0.3cm]fm.west)
     {680 元为 C 位基准票价};
+
+% 背景色矩形兼作页面底板，四周留 10pt 边距并与 300 dpi 像素对齐
+\begin{pgfonlayer}{background}
+\fill[bgColor] ([shift={(-10.04pt,-10.11pt)}]current bounding box.south west)
+    rectangle ([shift={(10.04pt,10.11pt)}]current bounding box.north east);
+\end{pgfonlayer}
 
 \end{tikzpicture}
 \end{document}
